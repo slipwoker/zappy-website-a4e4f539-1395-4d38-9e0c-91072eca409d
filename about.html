@@ -1,0 +1,1546 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="index, follow">
+    <title>הסיפור מאחורי הסטייל שמחבר אנשים — Streetstyle</title>
+    <meta name="description" content="Streetstyle נולדה מתוך אהבה לאופנה, חברות ויצירה משותפת. אנחנו מאמינים ש-street style 2023 הוא לא רק לבוש — זו שפה חברתית. הכירו את הצוות, הערכים והחזון שלנו!">
+    <meta name="keywords" content="street style 2023, Streetstyle, אופנה חברתית, מי אנחנו, מותג חולצות ישראלי">
+    
+    <!-- Zappy Analytics -->
+<script>
+(function() {
+  'use strict';
+  
+  // Configuration
+  var config = {
+    websiteId: 'a4e4f539-1395-4d38-9e0c-91072eca409d',
+    apiUrl: 'https://api.zappy5.com/api/analytics/track',
+    sessionDuration: 30 * 60 * 1000, // 30 minutes
+    visitorDuration: 30 * 24 * 60 * 60 * 1000, // 30 days
+    trackPageViews: true,
+    trackClicks: true,
+    trackFormSubmissions: true
+  };
+  
+  // Generate or retrieve persistent visitor ID (30 days)
+  function getVisitorId() {
+    var visitorKey = 'zappy_visitor_' + config.websiteId;
+    var visitor = null;
+    
+    try {
+      visitor = localStorage.getItem(visitorKey);
+      if (visitor) {
+        var visitorData = JSON.parse(visitor);
+        var now = Date.now();
+        
+        // Check if visitor ID is still valid (30 days)
+        if (now - visitorData.created < config.visitorDuration) {
+          // Update last seen timestamp
+          visitorData.lastSeen = now;
+          localStorage.setItem(visitorKey, JSON.stringify(visitorData));
+          return visitorData.id;
+        }
+      }
+    } catch (e) {
+      console.warn('Zappy Analytics: LocalStorage not available');
+    }
+    
+    // Generate new visitor ID
+    var newVisitorId = 'zv_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+    
+    try {
+      localStorage.setItem(visitorKey, JSON.stringify({
+        id: newVisitorId,
+        created: Date.now(),
+        lastSeen: Date.now()
+      }));
+    } catch (e) {
+      // Continue without local storage
+    }
+    
+    return newVisitorId;
+  }
+  
+  // Generate or retrieve session ID (30 minutes)
+  function getSessionId() {
+    var sessionKey = 'zappy_session_' + config.websiteId;
+    var session = null;
+    
+    try {
+      session = sessionStorage.getItem(sessionKey);
+      if (session) {
+        var sessionData = JSON.parse(session);
+        var now = Date.now();
+        
+        // Check if session is still valid
+        if (now - sessionData.timestamp < config.sessionDuration) {
+          // Update timestamp
+          sessionData.timestamp = now;
+          sessionStorage.setItem(sessionKey, JSON.stringify(sessionData));
+          return sessionData.id;
+        }
+      }
+    } catch (e) {
+      console.warn('Zappy Analytics: SessionStorage not available');
+    }
+    
+    // Generate new session ID
+    var newSessionId = 'zs_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+    
+    try {
+      sessionStorage.setItem(sessionKey, JSON.stringify({
+        id: newSessionId,
+        timestamp: Date.now()
+      }));
+    } catch (e) {
+      // Continue without session storage
+    }
+    
+    return newSessionId;
+  }
+  
+  var visitorId = getVisitorId();
+  var sessionId = getSessionId();
+  
+  // Track an event
+  function trackEvent(eventType, data) {
+    data = data || {};
+    
+    var eventData = {
+      website_id: config.websiteId,
+      event_type: eventType,
+      page_path: window.location.pathname,
+      referrer: document.referrer || 'direct',
+      visitor_id: visitorId,
+      session_id: sessionId,
+      metadata: data
+    };
+    
+    // Use sendBeacon if available (better for page unload events)
+    if (navigator.sendBeacon) {
+      var blob = new Blob([JSON.stringify(eventData)], { type: 'application/json' });
+      navigator.sendBeacon(config.apiUrl, blob);
+    } else {
+      // Fallback to fetch
+      fetch(config.apiUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(eventData),
+        keepalive: true
+      }).catch(function(error) {
+        console.warn('Zappy Analytics: Failed to track event', error);
+      });
+    }
+  }
+  
+  // Track page view
+  if (config.trackPageViews) {
+    trackEvent('pageview', {
+      title: document.title,
+      url: window.location.href
+    });
+  }
+  
+  // Track clicks on important elements
+  if (config.trackClicks) {
+    document.addEventListener('click', function(e) {
+      var target = e.target;
+      
+      // Track button clicks (counted as actions)
+      if (target.tagName === 'BUTTON' || target.closest('button')) {
+        var button = target.tagName === 'BUTTON' ? target : target.closest('button');
+        trackEvent('click', {
+          element: 'button',
+          text: button.textContent.trim().substring(0, 100),
+          id: button.id || null,
+          class: button.className || null
+        });
+      }
+      
+      // Track link clicks (navigation - not counted as actions)
+      else if (target.tagName === 'A' || target.closest('a')) {
+        var link = target.tagName === 'A' ? target : target.closest('a');
+        trackEvent('navigation', {
+          element: 'link',
+          text: link.textContent.trim().substring(0, 100),
+          href: link.href,
+          external: link.hostname !== window.location.hostname
+        });
+      }
+    }, true);
+  }
+  
+  // Track form submissions
+  if (config.trackFormSubmissions) {
+    document.addEventListener('submit', function(e) {
+      var form = e.target;
+      
+      trackEvent('form_submit', {
+        form_id: form.id || null,
+        form_name: form.name || null,
+        form_action: form.action || null,
+        form_method: form.method || 'GET'
+      });
+    }, true);
+  }
+  
+  // Track time on page (send on page unload)
+  var pageLoadTime = Date.now();
+  
+  window.addEventListener('beforeunload', function() {
+    var timeOnPage = Math.floor((Date.now() - pageLoadTime) / 1000); // in seconds
+    
+    trackEvent('page_unload', {
+      time_on_page: timeOnPage,
+      page_path: window.location.pathname
+    });
+  });
+  
+  // Expose tracking function globally for custom events
+  window.zappyAnalytics = {
+    track: trackEvent,
+    getVisitorId: function() { return visitorId; },
+    getSessionId: function() { return sessionId; }
+  };
+  
+})();
+</script>
+<!-- End Zappy Analytics -->
+    <meta property="og:title" content="הסיפור מאחורי הסטייל שמחבר אנשים — Streetstyle">
+    <meta property="og:description" content="Streetstyle נולדה מתוך אהבה לאופנה, חברות ויצירה משותפת. אנחנו מאמינים ש-street style 2023 הוא לא רק לבוש — זו שפה חברתית. הכירו את הצוות, הערכים והחזון שלנו!">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="הסיפור מאחורי הסטייל שמחבר אנשים — Streetstyle">
+    <meta name="twitter:description" content="Streetstyle נולדה מתוך אהבה לאופנה, חברות ויצירה משותפת. אנחנו מאמינים ש-street style 2023 הוא לא רק לבוש — זו שפה חברתית. הכירו את הצוות, הערכים והחזון שלנו!">
+    <meta property="og:type" content="website">
+  <meta property="og:locale" content="he_IL">
+  
+  
+  
+  
+  
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    .skip-link { position: absolute; left: -9999px; top: 0; padding: 12px 18px; background: var(--bg-dark, #1a1a1a); color: var(--text-light, #fff); font-weight: 600; border-radius: 0 0 8px 0; z-index: 10000; }
+    .skip-link:focus { left: 0; outline: 2px solid var(--ring, #fff); outline-offset: 2px; }
+    :focus-visible { outline: 2px solid var(--ring, currentColor); outline-offset: 3px; }
+  </style>
+
+
+  
+    <!-- Favicons -->
+    <link rel="icon" type="image/x-icon" href="/assets/favicon.ico">
+    <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48x48.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192x192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="/assets/favicon-512x512.png">
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+    <!-- Cookie Consent -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vanilla-cookieconsent@3/dist/cookieconsent.css">
+    <script src="https://cdn.jsdelivr.net/npm/vanilla-cookieconsent@3/dist/cookieconsent.umd.js"></script>
+    <!-- Mickidum Accessibility Toolbar -->
+    <script src="https://cdn.jsdelivr.net/gh/mickidum/acc_toolbar/acctoolbar/acctoolbar.min.js"></script>
+    <link rel="stylesheet" href="/styles.css">
+
+    <style id="zappy-dropdown-submenu-styles">
+      /* ========== DESKTOP DROPDOWN SUBMENU STYLES ========== */
+      /* Base styles for dropdown submenus - parent must be positioned */
+      .nav-menu li:has(.sub-menu), nav li:has(.sub-menu), .navbar li:has(.sub-menu), #navMenu li:has(.sub-menu) { position: relative; }
+      /* Submenu base - hidden by default */
+      .nav-menu .sub-menu, nav .sub-menu, .navbar .sub-menu, #navMenu .sub-menu { display: block !important; position: absolute !important; top: 100%; left: 0; min-width: 220px; background: white; border-radius: 8px; box-shadow: 0 8px 25px rgba(0,0,0,0.15); padding: 8px 0; opacity: 0; visibility: hidden; transform: translateY(10px); transition: all 0.3s ease; z-index: 1000; list-style: none; pointer-events: none; }
+      /* CRITICAL: Desktop hover styles to show dropdown */
+      .nav-menu li:hover > .sub-menu, nav li:hover > .sub-menu, .navbar li:hover > .sub-menu, #navMenu li:hover > .sub-menu { opacity: 1 !important; visibility: visible !important; transform: translateY(0) !important; pointer-events: auto !important; }
+      /* Submenu item styling */
+      .sub-menu li { list-style: none; margin: 0; padding: 0; }
+      .sub-menu a { display: block !important; padding: 10px 16px !important; color: var(--text-dark, #333) !important; font-weight: 500; text-decoration: none; white-space: nowrap; transition: background-color 0.2s; }
+      .sub-menu .zappy-nav-child > a { padding-left: 28px !important; font-size: 0.9em !important; opacity: 0.85 !important; }
+      [dir="rtl"] .sub-menu .zappy-nav-child > a, html[lang="he"] .sub-menu .zappy-nav-child > a, html[lang="ar"] .sub-menu .zappy-nav-child > a { padding-left: 10px !important; padding-right: 28px !important; }
+      .sub-menu .zappy-nav-parent > a { font-weight: 600 !important; }
+      .sub-menu a:hover { background-color: #f5f5f5; }
+      /* RTL (Hebrew/Arabic) dropdown positioning */
+      [dir="rtl"] .nav-menu .sub-menu, [dir="rtl"] nav .sub-menu, [dir="rtl"] .navbar .sub-menu, html[lang="he"] .nav-menu .sub-menu, html[lang="he"] nav .sub-menu, html[lang="he"] .navbar .sub-menu, html[lang="ar"] .nav-menu .sub-menu, html[lang="ar"] nav .sub-menu, html[lang="ar"] .navbar .sub-menu { left: auto !important; right: 0 !important; }
+      /* Hide empty dropdown menus (exclude catalog sub-menus that use <a> children instead of <li>) */
+      .sub-menu:empty, .sub-menu:not(:has(li:not(.zappy-hidden-menu-item))):not(:has(> a)), .sub-menu:not(:has(li)):not(:has(> a)) { display: none !important; opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }
+      /* Desktop: show submenu on Menu Group hover */
+      li:has(.menu-group-title):hover > .sub-menu { opacity: 1 !important; visibility: visible !important; transform: translateY(0) !important; pointer-events: auto !important; }
+      /* Menu Group title styling */
+      .nav-menu > li > .menu-group-title, #navMenu > li > .menu-group-title { display: inline-block; padding: 0.5rem 1rem; cursor: default; user-select: none; }
+      
+      /* ========== MOBILE SUBMENU STYLES ========== */
+      @media (max-width: 768px) {
+        .nav-menu .sub-menu, nav .sub-menu, .navbar .sub-menu, #navMenu .sub-menu { position: static !important; transform: none !important; box-shadow: none !important; background: transparent !important; max-height: 0; overflow: hidden; opacity: 0; visibility: hidden; transition: max-height 0.3s ease, opacity 0.3s ease; padding: 0 !important; border-radius: 0 !important; }
+        .navbar .sub-menu.mobile-expanded, .nav-menu .sub-menu.mobile-expanded, #navMenu .sub-menu.mobile-expanded { max-height: none !important; overflow-y: visible !important; opacity: 1 !important; visibility: visible !important; padding: 8px 0 8px 16px !important; }
+        [dir="rtl"] .sub-menu.mobile-expanded, html[lang="he"] .sub-menu.mobile-expanded { padding: 8px 16px 8px 0 !important; }
+        /* Disable hover behavior on mobile */
+        .nav-menu li:hover > .sub-menu, nav li:hover > .sub-menu, .navbar li:hover > .sub-menu, #navMenu li:hover > .sub-menu { opacity: 0; visibility: hidden; pointer-events: none; }
+        .nav-menu li > .sub-menu.mobile-expanded, nav li > .sub-menu.mobile-expanded, .navbar li > .sub-menu.mobile-expanded, #navMenu li > .sub-menu.mobile-expanded { opacity: 1 !important; visibility: visible !important; pointer-events: auto !important; }
+        .nav-menu li:has(.sub-menu), nav li:has(.sub-menu), .navbar li:has(.sub-menu), #navMenu li:has(.sub-menu) { display: flex !important; flex-wrap: wrap !important; align-items: center !important; position: relative !important; min-height: 44px !important; }
+        .nav-menu li:has(.sub-menu) > a, nav li:has(.sub-menu) > a, .navbar li:has(.sub-menu) > a, #navMenu li:has(.sub-menu) > a { flex: 1 !important; min-width: 0 !important; }
+        .nav-menu li:has(.sub-menu) > .menu-group-title, nav li:has(.sub-menu) > .menu-group-title, .navbar li:has(.sub-menu) > .menu-group-title, #navMenu li:has(.sub-menu) > .menu-group-title { flex: 1 !important; min-width: 0 !important; padding: 0 !important; line-height: inherit !important; }
+        .nav-menu li:has(.sub-menu) > .sub-menu, nav li:has(.sub-menu) > .sub-menu, .navbar li:has(.sub-menu) > .sub-menu, #navMenu li:has(.sub-menu) > .sub-menu { flex-basis: 100% !important; width: 100% !important; }
+        .nav-menu li:has(.sub-menu) > a [class*="chevron"], .nav-menu li:has(.sub-menu) > a [class*="arrow"], .nav-menu li:has(.sub-menu) > a .fa-chevron-down, .nav-menu li:has(.sub-menu) > a .fa-angle-down, nav li:has(.sub-menu) > a [class*="chevron"], nav li:has(.sub-menu) > a [class*="arrow"], #navMenu li:has(.sub-menu) > a [class*="chevron"], #navMenu li:has(.sub-menu) > a [class*="arrow"] { display: none !important; visibility: hidden !important; }
+        .mobile-submenu-toggle { display: flex !important; align-items: center !important; justify-content: center !important; width: 44px !important; height: auto !important; background: transparent !important; border: none !important; cursor: pointer !important; color: var(--text-light) !important; position: static !important; flex-shrink: 0 !important; align-self: stretch !important; z-index: 2 !important; padding: 0 !important; margin: 0 !important; }
+        .mobile-submenu-toggle::after { content: '' !important; width: 0 !important; height: 0 !important; border-left: 6px solid transparent !important; border-right: 6px solid transparent !important; border-top: 7px solid currentColor !important; transition: transform 0.3s ease !important; }
+        .mobile-submenu-toggle.expanded::after { transform: rotate(180deg) !important; }
+        .sub-menu a { padding: 10px 0 !important; display: block !important; color: var(--text-light) !important; white-space: normal !important; }
+        .sub-menu .zappy-nav-child > a { padding-left: 28px !important; font-size: 0.9em !important; opacity: 0.85 !important; }
+        [dir="rtl"] .sub-menu .zappy-nav-child > a, html[lang="he"] .sub-menu .zappy-nav-child > a, html[lang="ar"] .sub-menu .zappy-nav-child > a { padding-left: 0 !important; padding-right: 28px !important; }
+        .sub-menu .zappy-nav-parent > a { font-weight: 600 !important; }
+        .nav-menu.active, #navMenu.active { max-width: 100vw !important; overflow-x: hidden !important; box-sizing: border-box !important; }
+        .navbar .sub-menu li a, nav.navbar .sub-menu li a, .zappy-products-dropdown .sub-menu a { color: var(--text-light) !important; }
+      }
+      @media (min-width: 769px) { .mobile-submenu-toggle { display: none !important; } }
+    </style>
+
+    <style id="zappy-widget-visibility">
+      html[dir="rtl"] .whatsapp-float { right: 20px !important; left: auto !important; }
+      html[dir="ltr"] .whatsapp-float, html:not([dir]) .whatsapp-float { left: 20px !important; right: auto !important; }
+      html[dir="rtl"] #mic-access-tool-general-button, html[dir="rtl"] .mic-access-tool-general-button,
+      html[dir="rtl"] #mic-init-access-tool .mic-access-tool-general-button,
+      html[dir="rtl"] #mic-init-access-tool #mic-access-tool-general-button,
+      html[dir="rtl"] ._access-icon { left: 20px !important; right: auto !important; }
+      html[dir="ltr"] #mic-access-tool-general-button, html[dir="ltr"] .mic-access-tool-general-button,
+      html[dir="ltr"] #mic-init-access-tool .mic-access-tool-general-button,
+      html[dir="ltr"] #mic-init-access-tool #mic-access-tool-general-button,
+      html[dir="ltr"] ._access-icon,
+      html:not([dir]) #mic-access-tool-general-button, html:not([dir]) .mic-access-tool-general-button,
+      html:not([dir]) #mic-init-access-tool .mic-access-tool-general-button,
+      html:not([dir]) #mic-init-access-tool #mic-access-tool-general-button,
+      html:not([dir]) ._access-icon { right: 20px !important; left: auto !important; }
+      @media (max-width: 768px) { .whatsapp-float { display: flex !important; } }
+      @media (min-width: 769px) { .whatsapp-float { display: flex !important; } }
+      @media (max-width: 768px) {
+        #mic-access-tool-general-button, .mic-access-tool-general-button,
+        #mic-init-access-tool .mic-access-tool-general-button, #mic-init-access-tool #mic-access-tool-general-button,
+        ._access-icon { display: flex !important; visibility: visible !important; opacity: 1 !important; pointer-events: auto !important; }
+        #mic-access-tool-box.opened-mic-access-tool, .mic-access-tool-box.opened-mic-access-tool,
+        #mic-init-access-tool #mic-access-tool-box.opened-mic-access-tool {
+          visibility: visible !important; opacity: 1 !important; pointer-events: auto !important;
+        }
+      }
+      @media (min-width: 769px) {
+        #mic-access-tool-general-button, .mic-access-tool-general-button,
+        #mic-init-access-tool .mic-access-tool-general-button, #mic-init-access-tool #mic-access-tool-general-button,
+        ._access-icon { display: flex !important; visibility: visible !important; opacity: 1 !important; pointer-events: auto !important; }
+        #mic-access-tool-box.opened-mic-access-tool, .mic-access-tool-box.opened-mic-access-tool,
+        #mic-init-access-tool #mic-access-tool-box.opened-mic-access-tool {
+          visibility: visible !important; opacity: 1 !important; pointer-events: auto !important;
+        }
+      }
+    </style>
+</head>
+<body>
+
+
+    <div class="mobile-search-panel" id="mobile-search-panel">
+      <div class="search-wrapper">
+        <input type="text" id="mobile-search-input" placeholder="חיפוש מוצרים..." autocomplete="off">
+        <button class="search-submit" id="mobile-search-submit" title="חיפוש">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="M21 21l-4.35-4.35"></path></svg>
+        </button>
+        <button class="close-search" id="close-mobile-search">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"></path></svg>
+        </button>
+      </div>
+      <div class="search-results" id="mobile-search-results"></div>
+    </div>
+  
+<script>window.ZAPPY_WEBSITE_ID = "a4e4f539-1395-4d38-9e0c-91072eca409d";window.ZAPPY_API_BASE = "https://api.zappy5.com";</script><a class="skip-link" href="#main">דלג לתוכן הראשי</a>
+  <nav class="navbar" dir="rtl">
+  <button class="mobile-toggle" id="mobileToggle" aria-label="Menu">
+    <svg class="hamburger-icon" width="24" height="24" viewBox="0 0 24 24" fill="none">
+      <path d="M3 12h18M3 6h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+    </svg>
+    <svg class="close-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" style="display: none;">
+      <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+    </svg>
+  </button>
+
+  <button class="phone-header-btn" data-phone="" aria-label="Call">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+    </svg>
+  </button>
+
+  <div class="nav-container">
+    <div class="nav-right-group"><div class="nav-brand">
+      <a href="/" class="logo-link"><img class="logo" src="/assets/site-------image-1.webp" alt="Streetstyle"></a>
+    </div><ul class="nav-menu" id="navMenu">
+
+    <li class="menu-item-has-children zappy-products-dropdown">
+      <a href="/products">
+        מוצרים
+        <svg class="dropdown-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M6 9l6 6 6-6"></path>
+        </svg>
+      </a>
+      <ul class="sub-menu" id="zappy-nav-category-links">
+        <li><a href="/products">כל המוצרים</a></li>
+        <!-- Categories will be loaded dynamically -->
+      </ul>
+    </li>
+  <li><a href="/">בית</a></li><li><a href="/how-it-works">איך זה עובד</a></li><li><a href="/about">אודות</a></li><li><a href="/contact">צור קשר</a></li></ul><div class="nav-ecommerce-icons nav-icons-left"><a href="/login" class="login-link nav-login" title="התחברות"><svg class="login-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg></a><a href="#cart" class="cart-link nav-cart" id="cart-drawer-toggle" title="עגלת קניות"><svg class="cart-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg><span class="cart-count">0</span></a><div class="nav-search-box">
+    <input type="text" class="nav-search-input" id="nav-search-input" placeholder="חיפוש מוצרים..." autocomplete="off">
+    <button class="nav-search-btn" id="nav-search-btn" title="חיפוש">
+      <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="M21 21l-4.35-4.35"></path></svg>
+    </button>
+    <div class="nav-search-results" id="nav-search-results"></div>
+  </div></div><div class="nav-ecommerce-icons nav-icons-right"><button class="nav-search-toggle" id="mobile-search-toggle" title="חיפוש"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="M21 21l-4.35-4.35"></path></svg></button></div></div>
+
+    
+
+    
+  </div>
+</nav>
+
+    <nav class="zappy-catalog-menu rtl" id="zappy-catalog-menu" dir="rtl" style="display:none">
+      <div class="catalog-menu-container">
+        <a href="/products" class="catalog-menu-item catalog-menu-all">כל המוצרים</a>
+        <div class="catalog-menu-categories" id="zappy-category-links">
+          <!-- Categories will be loaded dynamically -->
+        </div>
+      </div>
+    </nav>
+  
+<script>
+
+// Navbar Mobile Menu Toggle and Contrast Fix
+(function() {
+  // Use 'load' event instead of 'DOMContentLoaded' to ensure we run AFTER all other scripts
+  window.addEventListener('load', function() {
+    
+    // FIX MOBILE BUTTON CONTRAST
+    // Detect navbar background color and apply contrasting color to mobile buttons
+    const navbar = document.querySelector('.navbar, nav, header');
+    if (!navbar) {
+      console.log('[Navbar] Navbar element not found');
+      return;
+    }
+    
+    // DECLARE VARIABLES EARLY to avoid Temporal Dead Zone errors
+    // These are used in multiple places below
+    let mobileToggle = document.getElementById('mobileToggle') ||
+                       document.querySelector('.mobile-toggle') ||
+                       document.querySelector('.hamburger') ||
+                       document.querySelector('.hamburger-menu') ||
+                       document.querySelector('.menu-toggle') ||
+                       document.querySelector('.burger-menu') ||
+                       document.querySelector('[aria-label="Menu"]') ||
+                       document.querySelector('[aria-label="תפריט"]');
+    
+    const phoneBtn = document.querySelector('.phone-header-btn');
+    
+    const computedStyle = window.getComputedStyle(navbar);
+    let bgColor = computedStyle.backgroundColor;
+    
+    console.log('[Navbar] Initial navbar background:', bgColor);
+    
+    // Check if background is transparent or rgba with 0 alpha
+    const isTransparent = bgColor === 'transparent' || 
+                         bgColor === 'rgba(0, 0, 0, 0)' ||
+                         (bgColor.startsWith('rgba') && bgColor.includes(', 0)'));
+    
+    if (isTransparent) {
+      // Check for background-image or gradient
+      const bgImage = computedStyle.backgroundImage;
+      if (bgImage && bgImage !== 'none') {
+        console.log('[Navbar] Navbar has background image/gradient, using dark text');
+        bgColor = 'rgb(240, 240, 240)'; // Assume light background
+      } else {
+        // Transparent navbar - check body background
+        const bodyBg = window.getComputedStyle(document.body).backgroundColor;
+        console.log('[Navbar] Navbar transparent, using body background:', bodyBg);
+        bgColor = bodyBg;
+      }
+    }
+    
+    // Calculate luminance to determine if background is light or dark
+    const rgb = bgColor.match(/\d+/g);
+    if (rgb && rgb.length >= 3) {
+      const r = parseInt(rgb[0]);
+      const g = parseInt(rgb[1]);
+      const b = parseInt(rgb[2]);
+      const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      
+      // Mobile button colors are set by Claude's AI-generated CSS (same as .nav-menu a)
+      // No dynamic color overrides needed - colors come from the generated navbar CSS
+      console.log('[Navbar] Mobile button colors preserved from Claude CSS (luminance:', luminance.toFixed(2) + ')');
+      
+      // FIX ICON SIZES - Ensure SVGs are properly sized and visible
+      // INJECT CRITICAL CSS TO OVERRIDE ANY CONFLICTING RULES
+      const criticalCSS = document.createElement('style');
+      criticalCSS.id = 'zappy-mobile-nav-fix';
+      const htmlLang = document.documentElement.lang || 'en';
+      const htmlDir = document.documentElement.dir || 'ltr';
+      // Check both dir attribute AND lang for RTL detection
+      // dir="rtl" is the most reliable indicator
+      const isRTL = htmlDir === 'rtl' || htmlLang === 'he' || htmlLang === 'ar';
+      
+      criticalCSS.textContent = `
+        /* Hide mobile buttons on desktop, show only on mobile */
+        @media (min-width: 769px) {
+          .mobile-toggle,
+          .phone-header-btn {
+            display: none !important;
+          }
+        }
+        
+        /* Show and position mobile buttons correctly on mobile */
+        @media (max-width: 768px) {
+          .navbar,
+          nav.navbar {
+            min-height: 70px !important;
+          }
+
+          .mobile-toggle,
+          .phone-header-btn {
+            position: absolute !important;
+            top: 0 !important;
+            bottom: 0 !important;
+            margin-top: auto !important;
+            margin-bottom: auto !important;
+            transform: none !important;
+            z-index: 1001 !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            width: 36px !important;
+            height: 36px !important;
+            border-radius: 50% !important;
+            border: none !important;
+            cursor: pointer !important;
+            padding: 6px !important;
+            background: none !important;
+            color: var(--nav-text, var(--text-light)) !important;
+            touch-action: manipulation !important;
+            -webkit-tap-highlight-color: transparent !important;
+          }
+
+          html[data-zappy-site-type="ecommerce"] .phone-header-btn,
+          body[data-zappy-site-type="ecommerce"] .phone-header-btn,
+          html[data-zappy-site-type="ecommerce"] header .phone-header-btn,
+          html[data-zappy-site-type="ecommerce"] nav .phone-header-btn {
+            display: none !important;
+            visibility: hidden !important;
+            width: 0 !important;
+            height: 0 !important;
+            min-width: 0 !important;
+            overflow: hidden !important;
+          }
+          
+          /* LTR positioning (default): hamburger LEFT, phone RIGHT */
+          html:not([dir="rtl"]):not([lang="he"]):not([lang="ar"]) .mobile-toggle,
+          html[dir="ltr"] .mobile-toggle {
+            left: 12px !important;
+            right: auto !important;
+          }
+          html:not([dir="rtl"]):not([lang="he"]):not([lang="ar"]) .phone-header-btn,
+          html[dir="ltr"] .phone-header-btn {
+            right: 12px !important;
+            left: auto !important;
+          }
+          
+          /* RTL positioning: hamburger RIGHT, phone LEFT */
+          html[dir="rtl"] .mobile-toggle,
+          html[lang="he"] .mobile-toggle,
+          html[lang="ar"] .mobile-toggle {
+            right: 12px !important;
+            left: auto !important;
+          }
+          html[dir="rtl"] .phone-header-btn,
+          html[lang="he"] .phone-header-btn,
+          html[lang="ar"] .phone-header-btn {
+            left: 12px !important;
+            right: auto !important;
+          }
+          
+          /* CRITICAL: Ensure nav-container has min-height on mobile */
+          /* All children are positioned absolutely/fixed on mobile, so height:auto collapses to 0 */
+          .nav-container {
+            min-height: 70px !important;
+            position: relative !important;
+          }
+          
+          /* Ensure SVG icons are properly sized and inherit color */
+          .mobile-toggle svg,
+          .phone-header-btn svg {
+            width: 24px !important;
+            height: 24px !important;
+            /* Don't force display - let JavaScript control hamburger/close toggle */
+          }
+          
+          /* Reset nav-cta-container on mobile - remove desktop box-shadow/padding */
+          /* that creates a visible ghost box when CTA button is hidden */
+          .nav-cta-container {
+            box-shadow: none !important;
+            padding: 0 !important;
+          }
+          
+          /* Hide nav-cta-container entirely on mobile when there's no lang-switcher */
+          /* (only the CTA button is inside, and it's hidden on mobile) */
+          .nav-cta-container:not(:has(.lang-switcher)) {
+            display: none !important;
+          }
+          
+          /* CRITICAL: Prevent hero image fade gradient from bleeding over headline text */
+          /* The .image-fade-gradient has bottom: -30px (extends below parent) */
+          /* On mobile stacked layout, this overlaps the h1 text below the image */
+          .hero-image-column {
+            overflow: hidden !important;
+          }
+          .image-fade-gradient {
+            bottom: 0 !important;
+          }
+          
+          /* Hide desktop language switcher on mobile - hamburger menu handles it */
+          /* High specificity to override stored CSS */
+          .lang-switcher,
+          .nav-cta-container .lang-switcher,
+          .nav-container .lang-switcher,
+          .navbar .lang-switcher,
+          .navbar .nav-cta-container .lang-switcher {
+            display: none !important;
+          }
+        }
+      `;
+      
+      // Remove existing fix if present and inject new one
+      const existing = document.getElementById('zappy-mobile-nav-fix');
+      if (existing) existing.remove();
+      document.head.appendChild(criticalCSS);
+      
+      console.log('[Navbar] Critical CSS injected for mobile nav positioning');
+      
+      // ONLY apply inline positioning styles on mobile viewport
+      // On desktop, the CSS handles hiding these buttons with display: none
+      // Inline styles were breaking desktop layout by overriding CSS
+      const isMobileViewport = window.innerWidth <= 768;
+      
+      if (mobileToggle) {
+        // Icon sizing applies to all viewports for consistency
+        const hamburgerIcon = mobileToggle.querySelector('.hamburger-icon');
+        const closeIcon = mobileToggle.querySelector('.close-icon');
+        
+        if (hamburgerIcon) {
+          hamburgerIcon.style.setProperty('width', '24px', 'important');
+          hamburgerIcon.style.setProperty('height', '24px', 'important');
+          hamburgerIcon.style.setProperty('display', 'block', 'important'); // Show hamburger by default
+        }
+        if (closeIcon) {
+          closeIcon.style.setProperty('width', '24px', 'important');
+          closeIcon.style.setProperty('height', '24px', 'important');
+          closeIcon.style.setProperty('display', 'none', 'important'); // Hide close icon by default
+        }
+        
+        // ONLY set positioning inline styles on mobile
+        if (isMobileViewport) {
+          mobileToggle.style.setProperty('position', 'absolute', 'important');
+          mobileToggle.style.setProperty('top', '0', 'important');
+          mobileToggle.style.setProperty('bottom', '0', 'important');
+          mobileToggle.style.setProperty('margin-top', 'auto', 'important');
+          mobileToggle.style.setProperty('margin-bottom', 'auto', 'important');
+          mobileToggle.style.setProperty('transform', 'none', 'important');
+          mobileToggle.style.setProperty('z-index', '1001', 'important');
+          
+          // Clear any inline left/right so CSS can take over based on html[dir]
+          mobileToggle.style.removeProperty('left');
+          mobileToggle.style.removeProperty('right');
+          
+          console.log('[Navbar] Mobile toggle positioning applied (mobile viewport)');
+        } else {
+          // On desktop, clear any positioning styles to let CSS handle it
+          mobileToggle.style.removeProperty('position');
+          mobileToggle.style.removeProperty('top');
+          mobileToggle.style.removeProperty('transform');
+          mobileToggle.style.removeProperty('z-index');
+          mobileToggle.style.removeProperty('left');
+          mobileToggle.style.removeProperty('right');
+          console.log('[Navbar] Desktop viewport - cleared mobile toggle inline positioning');
+        }
+      }
+      
+      if (phoneBtn) {
+        // Icon sizing applies to all viewports
+        const phoneIcon = phoneBtn.querySelector('svg');
+        if (phoneIcon) {
+          phoneIcon.style.width = '24px';
+          phoneIcon.style.height = '24px';
+          phoneIcon.setAttribute('width', '24');
+          phoneIcon.setAttribute('height', '24');
+        }
+        
+        // ONLY set positioning inline styles on mobile
+        if (isMobileViewport) {
+          phoneBtn.style.setProperty('position', 'absolute', 'important');
+          phoneBtn.style.setProperty('top', '0', 'important');
+          phoneBtn.style.setProperty('bottom', '0', 'important');
+          phoneBtn.style.setProperty('margin-top', 'auto', 'important');
+          phoneBtn.style.setProperty('margin-bottom', 'auto', 'important');
+          phoneBtn.style.setProperty('transform', 'none', 'important');
+          phoneBtn.style.setProperty('z-index', '1001', 'important');
+          
+          // Clear any inline left/right so CSS can take over based on html[dir]
+          phoneBtn.style.removeProperty('left');
+          phoneBtn.style.removeProperty('right');
+          
+          console.log('[Navbar] Phone button positioning applied (mobile viewport)');
+        } else {
+          // On desktop, clear any positioning styles to let CSS handle it
+          phoneBtn.style.removeProperty('position');
+          phoneBtn.style.removeProperty('top');
+          phoneBtn.style.removeProperty('transform');
+          phoneBtn.style.removeProperty('z-index');
+          phoneBtn.style.removeProperty('left');
+          phoneBtn.style.removeProperty('right');
+          console.log('[Navbar] Desktop viewport - cleared phone button inline positioning');
+        }
+      }
+    } else {
+      console.log('[Navbar] Could not parse background color:', bgColor);
+    }
+    
+    // MOBILE MENU TOGGLE
+    // Re-query in case DOM changed (mobileToggle already declared at top of function)
+    mobileToggle = document.getElementById('mobileToggle') ||
+                   document.querySelector('.mobile-toggle') ||
+                   document.querySelector('.hamburger') ||
+                   document.querySelector('.hamburger-menu') ||
+                   document.querySelector('.menu-toggle') ||
+                   document.querySelector('.burger-menu') ||
+                   document.querySelector('[aria-label="Menu"]') ||
+                   document.querySelector('[aria-label="תפריט"]');
+    
+    // EXPANDED SEARCH: Find nav menu by ID or class
+    const navMenu = document.getElementById('navMenu') ||
+                  document.querySelector('.nav-menu') ||
+                  document.querySelector('.nav-links') ||
+                  document.querySelector('nav ul:not(.submenu)');
+    
+    if (!mobileToggle || !navMenu) {
+      console.log('[Navbar] Mobile toggle or menu not found:', { toggle: !!mobileToggle, menu: !!navMenu });
+      return;
+    }
+    
+    // Ensure navMenu has ID for CSS targeting
+    if (!navMenu.id) {
+      navMenu.id = 'navMenu';
+    }
+    
+    console.log('[Navbar] Initializing mobile menu...');
+    
+    // Remove any existing event listeners by cloning the button
+    const newToggle = mobileToggle.cloneNode(true);
+    mobileToggle.parentNode.replaceChild(newToggle, mobileToggle);
+    
+    // Toggle menu handler (shared by click and touchend)
+    function handleToggle(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      
+      const hamburgerIcon = newToggle.querySelector('.hamburger-icon');
+      const closeIcon = newToggle.querySelector('.close-icon');
+      const isActive = navMenu.classList.contains('active');
+      
+      if (isActive) {
+        // Close menu
+        navMenu.classList.remove('active');
+        if (hamburgerIcon) hamburgerIcon.style.setProperty('display', 'block', 'important');
+        if (closeIcon) closeIcon.style.setProperty('display', 'none', 'important');
+        document.body.style.overflow = '';
+        console.log('[Navbar] Menu closed');
+      } else {
+        // Open menu
+        navMenu.classList.add('active');
+        if (hamburgerIcon) hamburgerIcon.style.setProperty('display', 'none', 'important');
+        if (closeIcon) closeIcon.style.setProperty('display', 'block', 'important');
+        document.body.style.overflow = 'hidden';
+        console.log('[Navbar] Menu opened');
+      }
+    }
+    
+    // Use click for desktop/emulation and touchend as iOS Safari fallback.
+    // Prevent double-fire with a timestamp guard.
+    var lastToggleTime = 0;
+    function guardedToggle(e) {
+      var now = Date.now();
+      if (now - lastToggleTime < 300) return;
+      lastToggleTime = now;
+      handleToggle(e);
+    }
+    
+    newToggle.addEventListener('click', guardedToggle);
+    newToggle.addEventListener('touchend', guardedToggle);
+    
+    // Close menu when clicking nav links (but NOT dropdown toggles)
+    const navLinks = navMenu.querySelectorAll('a');
+    navLinks.forEach(function(link) {
+      link.addEventListener('click', function() {
+        // Don't close if it's a dropdown child (unless it's a real navigation link)
+        if (this.getAttribute('href') === '#') return;
+        
+        const hamburgerIcon = newToggle.querySelector('.hamburger-icon');
+        const closeIcon = newToggle.querySelector('.close-icon');
+        
+        navMenu.classList.remove('active');
+        if (hamburgerIcon) hamburgerIcon.style.setProperty('display', 'block', 'important');
+        if (closeIcon) closeIcon.style.setProperty('display', 'none', 'important');
+        document.body.style.overflow = '';
+        console.log('[Navbar] Menu closed (link clicked)');
+      });
+    });
+    
+    // DROPDOWN MENU TOGGLE (for mobile and touch devices)
+    var dropdownToggles = navMenu.querySelectorAll('.dropdown-toggle');
+    dropdownToggles.forEach(function(toggle) {
+      toggle.addEventListener('click', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var parent = this.closest('.nav-dropdown');
+        if (!parent) return;
+        
+        // Close other open dropdowns at the same level
+        var siblings = parent.parentNode.querySelectorAll('.nav-dropdown.open');
+        siblings.forEach(function(sib) {
+          if (sib !== parent) sib.classList.remove('open');
+        });
+        
+        parent.classList.toggle('open');
+        console.log('[Navbar] Dropdown toggled:', parent.classList.contains('open') ? 'open' : 'closed');
+      });
+    });
+    
+    // Close dropdowns when clicking outside
+    document.addEventListener('click', function(e) {
+      if (!e.target.closest('.nav-dropdown')) {
+        var openDropdowns = document.querySelectorAll('.nav-dropdown.open');
+        openDropdowns.forEach(function(dd) { dd.classList.remove('open'); });
+      }
+    });
+    
+    console.log('[Navbar] Dropdown handlers initialized for ' + dropdownToggles.length + ' dropdowns');
+    
+    // Phone button functionality (phoneBtn already declared at top of function)
+    if (phoneBtn) {
+      phoneBtn.addEventListener('click', function() {
+        // Get phone number from placeholder in page or use default
+        const phoneLinks = document.querySelectorAll('a[href^="tel:"]');
+        const phoneNumber = phoneLinks.length > 0 
+          ? phoneLinks[0].getAttribute('href').replace('tel:', '')
+          : '[business_phone]';
+        
+        window.location.href = 'tel:' + phoneNumber;
+        console.log('[Navbar] Phone button clicked');
+      });
+    }
+    
+    console.log('[Navbar] Mobile menu initialized successfully');
+    
+    // WhatsApp button visibility is now controlled via CSS (siteSettings).
+    // No JS-based desktop hiding — the button is visible on both mobile and desktop by default.
+  });
+})();
+
+</script>
+  
+  <main id="main">
+    <section class="about-brand-story-section" data-layout-spec="אודות-brand-story" dir="rtl">
+
+  <!-- Decorative background grain overlay -->
+  <div class="abs-brand-grain" aria-hidden="true"></div>
+
+  <!-- Decorative halftone dots -->
+  <div class="abs-halftone-dots" aria-hidden="true">
+    <svg data-no-icon-edit="true" aria-hidden="true" viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg" width="160" height="160">
+      <circle cx="10" cy="10" r="4" fill="var(--secondary)" opacity="0.35"></circle>
+      <circle cx="30" cy="10" r="3" fill="var(--secondary)" opacity="0.25"></circle>
+      <circle cx="50" cy="10" r="2" fill="var(--secondary)" opacity="0.18"></circle>
+      <circle cx="70" cy="10" r="1.5" fill="var(--secondary)" opacity="0.12"></circle>
+      <circle cx="10" cy="30" r="3" fill="var(--secondary)" opacity="0.25"></circle>
+      <circle cx="30" cy="30" r="5" fill="var(--accent)" opacity="0.30"></circle>
+      <circle cx="50" cy="30" r="3.5" fill="var(--accent)" opacity="0.22"></circle>
+      <circle cx="70" cy="30" r="2" fill="var(--accent)" opacity="0.15"></circle>
+      <circle cx="90" cy="30" r="1.5" fill="var(--secondary)" opacity="0.10"></circle>
+      <circle cx="10" cy="50" r="2" fill="var(--accent)" opacity="0.18"></circle>
+      <circle cx="30" cy="50" r="3.5" fill="var(--secondary)" opacity="0.22"></circle>
+      <circle cx="50" cy="50" r="6" fill="var(--secondary)" opacity="0.28"></circle>
+      <circle cx="70" cy="50" r="4" fill="var(--accent)" opacity="0.20"></circle>
+      <circle cx="90" cy="50" r="2.5" fill="var(--secondary)" opacity="0.14"></circle>
+      <circle cx="110" cy="50" r="1.5" fill="var(--accent)" opacity="0.10"></circle>
+      <circle cx="10" cy="70" r="1.5" fill="var(--secondary)" opacity="0.12"></circle>
+      <circle cx="30" cy="70" r="2.5" fill="var(--accent)" opacity="0.15"></circle>
+      <circle cx="50" cy="70" r="4" fill="var(--secondary)" opacity="0.20"></circle>
+      <circle cx="70" cy="70" r="5.5" fill="var(--accent)" opacity="0.25"></circle>
+      <circle cx="90" cy="70" r="3.5" fill="var(--secondary)" opacity="0.18"></circle>
+      <circle cx="110" cy="70" r="2" fill="var(--accent)" opacity="0.12"></circle>
+      <circle cx="130" cy="70" r="1" fill="var(--secondary)" opacity="0.08"></circle>
+    </svg>
+  </div>
+
+  <!-- Decorative sticker accent: lightning bolt -->
+  <div class="abs-lightning-sticker" aria-hidden="true">
+    <svg data-no-icon-edit="true" aria-hidden="true" viewBox="0 0 60 100" xmlns="http://www.w3.org/2000/svg" width="48" height="80">
+      <polygon points="38,0 14,52 30,52 22,100 46,44 28,44" fill="var(--accent)" opacity="0.85"></polygon>
+    </svg>
+  </div>
+
+  <div class="brand-story-container">
+    <div class="brand-story-grid">
+
+      <!-- Text block (START = right in RTL) -->
+      <div class="brand-story-text">
+        <div class="brand-story-eyebrow">
+          <span class="eyebrow-pill">הסיפור שלנו</span>
+        </div>
+
+        <h1 class="brand-story-title">כשחולצה הופכת<br>לרגע משותף</h1>
+
+        <p class="brand-story-lead">Streetstyle נולד מתוך אמונה אחת פשוטה: שיצירה משותפת היא אחת החוויות הכי טובות שיש. לא חולצה סתם — אלא רגע שבו חברים יושבים יחד, מצחקקים, מתווכחים על הדיזיין, ויוצרים משהו שנשאר.</p>
+
+        <p class="brand-story-body">התחלנו כשקבוצת חברים רצתה חולצות לטיול השנתי ולא מצאה שירות שמרגיש אנושי. היום אנחנו עוזרים לאלפי קבוצות — כיתות, חברים, מועדונים, משפחות — להפוך רעיון גולמי לחולצה שמספרת סיפור. streetstyle 2023 ואילך, כל הדפסה אצלנו היא יצירה קבוצתית.</p>
+
+        <p class="brand-story-body">אנחנו מאמינים שאופנה היא לא רק מה שלובשים — היא מי שאתם ביחד. כל הדפסה, כל צבע, כל שורת טקסט על הבד — היא חלק מהסיפור שלכם.</p>
+
+        <div class="brand-story-cta-row">
+          <a href="/contact" class="bs-btn-primary">
+            <span>בואו נעצב יחד</span>
+            <svg data-element-type="icon" data-icon-type="svg" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          </a>
+          <a href="/about" class="bs-btn-ghost">קרא עוד עלינו</a>
+        </div>
+      </div>
+
+      <!-- Image block (END = left in RTL) -->
+      <div class="brand-story-image-wrap">
+        <!-- Decorative sticker ring -->
+        <div class="img-sticker-ring" aria-hidden="true">
+          <svg data-no-icon-edit="true" aria-hidden="true" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" width="120" height="120">
+            <circle cx="60" cy="60" r="54" fill="none" stroke="var(--secondary)" stroke-width="3" stroke-dasharray="8 6" opacity="0.7"></circle>
+            <circle cx="60" cy="60" r="44" fill="none" stroke="var(--accent)" stroke-width="1.5" opacity="0.4"></circle>
+          </svg>
+        </div>
+
+        <figure class="brand-story-figure">
+          <img loading="eager" fetchpriority="high" data-placeholder="about-brand-story-image-1" data-context="Intimate and human scene for a custom t-shirt printing brand in Israel: close-up of young friends gathered around a table covered with fabric swatches, sketches, and color samples. One person holds up a freshly printed t-shirt with a bold graphic design, others react with joy and laughter. Warm natural light, tactile textures of cotton and ink, creative energy, social and playful atmosphere. Soft lavender and warm orange tones." width="600" height="720" src="/assets/site-about-brand-story-image-1.webp" alt="חברים מעצבים יחד חולצות מודפסות בסטריטסטייל">
+          <!-- Floating accent card -->
+          <div class="img-float-badge" aria-hidden="true">
+            <svg data-element-type="icon" data-icon-type="svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+            <div class="float-badge-text">
+              <strong>+2,000</strong>
+              <span>עיצובים שנוצרו</span>
+            </div>
+          </div>
+        </figure>
+
+        <!-- Decorative color swatch strip -->
+        <div class="color-swatch-strip" aria-hidden="true">
+          <span style="background:#4B2E83"></span>
+          <span style="background:#FF7A45"></span>
+          <span style="background:#33D1C6"></span>
+          <span style="background:#EFE8FF"></span>
+          <span style="background:#2A174B"></span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Bottom curved divider to next section -->
+  <div class="brand-story-divider-wrapper">
+    <svg data-no-icon-edit="true" aria-hidden="true" viewBox="0 0 1200 80" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M0,80 L0,48 Q150,20 300,40 Q450,58 600,32 Q750,8 900,36 Q1050,58 1200,30 L1200,80 Z" fill="#2A174B"></path>
+    </svg>
+  </div>
+
+</section>
+
+<section class="about-values-section" data-layout-spec="אודות-values" dir="rtl">
+  <!-- Decorative halftone dot motif -->
+  <div class="avs-halftone-decor" aria-hidden="true"></div>
+  <!-- Decorative lightning bolt -->
+  <svg class="avs-lightning-decor" data-no-icon-edit="true" aria-hidden="true" viewBox="0 0 60 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <polygon points="38,0 12,52 28,52 18,100 56,40 36,40" fill="#33D1C6" opacity="0.55"></polygon>
+  </svg>
+
+  <div class="avs-container">
+    <!-- Section header -->
+    <div class="avs-header">
+      <span class="avs-label">מה שמניע אותנו</span>
+      <h2 class="avs-title">הערכים שלנו</h2>
+      <p class="avs-subtitle">כי streetstyle זה לא רק חולצה — זו חוויה שלמה שנוצרת יחד</p>
+    </div>
+
+    <!-- Value panels grid -->
+    <div class="avs-panels">
+
+      <!-- Panel 1: יצירה יחד -->
+      <article class="avs-panel avs-panel--butter">
+        <div class="avs-panel-accent-bar avs-bar--butter"></div>
+        <div class="avs-panel-icon-wrap avs-icon--butter">
+          <svg data-element-type="icon" data-icon-type="svg" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg" width="48" height="48" aria-hidden="true">
+            <circle cx="28" cy="28" r="26" stroke="#4B2E83" stroke-width="2" fill="none"></circle>
+            <path d="M18 34 C18 26 22 20 28 20 C34 20 38 26 38 34" stroke="#4B2E83" stroke-width="2.5" stroke-linecap="round" fill="none"></path>
+            <circle cx="20" cy="24" r="3" fill="#4B2E83"></circle>
+            <circle cx="36" cy="24" r="3" fill="#4B2E83"></circle>
+            <path d="M22 36 Q28 42 34 36" stroke="#4B2E83" stroke-width="2.5" stroke-linecap="round" fill="none"></path>
+            <path d="M10 28 L8 22 M46 28 L48 22" stroke="#FF7A45" stroke-width="2" stroke-linecap="round"></path>
+          </svg>
+        </div>
+        <div class="avs-panel-body">
+          <h3 class="avs-panel-title">יצירה משותפת</h3>
+          <p class="avs-panel-text">הכי כיף יוצרים ביחד. כשחברים מתכנסים סביב רעיון אחד ומביאים איתם את האנרגיה שלהם — נולדת חולצה שהיא הרבה יותר מבד ודיו. היא זיכרון שאפשר ללבוש.</p>
+          <div class="avs-panel-tag">יחד יוצרים יותר</div>
+        </div>
+      </article>
+
+      <!-- Panel 2: ביטוי עצמי -->
+      <article class="avs-panel avs-panel--aqua avs-panel--featured">
+        <div class="avs-panel-accent-bar avs-bar--aqua"></div>
+        <div class="avs-panel-icon-wrap avs-icon--aqua">
+          <svg data-element-type="icon" data-icon-type="svg" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg" width="48" height="48" aria-hidden="true">
+            <rect x="10" y="8" width="36" height="40" rx="4" stroke="#2A174B" stroke-width="2" fill="none"></rect>
+            <path d="M16 20 Q22 14 28 20 Q34 26 40 20" stroke="#2A174B" stroke-width="2.5" stroke-linecap="round" fill="none"></path>
+            <circle cx="28" cy="32" r="6" fill="#2A174B" opacity="0.15"></circle>
+            <path d="M24 32 L27 35 L32 28" stroke="#2A174B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+            <circle cx="40" cy="12" r="5" fill="#FF7A45"></circle>
+            <path d="M38 12 L40 14 L43 10" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+        </div>
+        <div class="avs-panel-body">
+          <h3 class="avs-panel-title">ביטוי עצמי ללא לחץ</h3>
+          <p class="avs-panel-text">אין כאן שפוט ואין כאן טעויות. כל עיצוב הוא נכון כי הוא שלך. אנחנו מאמינים שכל אחד יכול להיות מעצב — צריך רק את הכלים הנכונים ואנשים שמאמינים בך.</p>
+          <div class="avs-panel-tag">הסגנון שלך, הכללים שלך</div>
+        </div>
+        <!-- Decorative sticker badge -->
+        <div class="avs-sticker-badge" aria-hidden="true">
+          <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" width="72" height="72">
+            <path d="M40 4 L47 28 L72 28 L52 44 L60 68 L40 54 L20 68 L28 44 L8 28 L33 28 Z" fill="#FF7A45" opacity="0.9"></path>
+          </svg>
+          <span>No.1</span>
+        </div>
+      </article>
+
+      <!-- Panel 3: זיכרונות -->
+      <article class="avs-panel avs-panel--plum">
+        <div class="avs-panel-accent-bar avs-bar--plum"></div>
+        <div class="avs-panel-icon-wrap avs-icon--plum">
+          <svg data-element-type="icon" data-icon-type="svg" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg" width="48" height="48" aria-hidden="true">
+            <path d="M28 48 C28 48 10 36 10 22 C10 14.27 16.27 8 24 8 C26.4 8 28.66 8.68 30.6 9.84 C32.54 8.68 34.8 8 37.2 8 C44.93 8 51.2 14.27 51.2 22 C51.2 36 28 48 28 48Z" fill="#4B2E83" opacity="0.18" stroke="#4B2E83" stroke-width="2"></path>
+            <path d="M20 24 L25 29 L36 18" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+            <circle cx="42" cy="14" r="4" fill="#33D1C6"></circle>
+            <path d="M40.5 14 L42 15.5 L44 12.5" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+        </div>
+        <div class="avs-panel-body">
+          <h3 class="avs-panel-title">זיכרונות שאפשר ללבוש</h3>
+          <p class="avs-panel-text">כל חולצה שיוצאת מהמדפסת שלנו היא קפסולת זמן. טיול עם החברה, מסיבת סיום, ג׳אם ספונטני — כשתלבש אותה עוד שנה תחזור לרגע הזה בדיוק.</p>
+          <div class="avs-panel-tag">רגעים שנשארים</div>
+        </div>
+      </article>
+
+    </div>
+  </div>
+
+  <!-- Bottom paper-cut divider -->
+  <div class="avs-divider-wrapper">
+    <svg data-no-icon-edit="true" aria-hidden="true" viewBox="0 0 1440 90" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <filter id="avs-shadow">
+        <feDropShadow dx="0" dy="-3" stdDeviation="4" flood-color="rgba(42,23,75,0.18)"></feDropShadow>
+      </filter>
+      <path d="M0,90 L0,42 L24,55 L48,38 L72,52 L96,35 L120,50 L144,32 L168,48 L192,30 L216,46 L240,28 L264,44 L288,26 L312,43 L336,22 L360,40 L384,20 L408,38 L432,18 L456,36 L480,16 L504,34 L528,20 L552,38 L576,18 L600,36 L624,14 L648,32 L672,18 L696,36 L720,16 L744,34 L768,20 L792,38 L816,22 L840,40 L864,24 L888,42 L912,26 L936,44 L960,28 L984,46 L1008,30 L1032,48 L1056,32 L1080,50 L1104,34 L1128,52 L1152,36 L1176,54 L1200,38 L1224,56 L1248,40 L1272,58 L1296,42 L1320,60 L1344,44 L1368,62 L1392,46 L1416,64 L1440,48 L1440,90 Z" fill="#1A0A3E" filter="url(#avs-shadow)"></path>
+    </svg>
+  </div>
+</section>
+
+<section class="about-studio-section" data-layout-spec="אודות-studio" dir="rtl">
+  <!-- Grain texture overlay -->
+  <div class="about-studio-grain" aria-hidden="true"></div>
+
+  <!-- Decorative halftone dot motif -->
+  <svg class="about-studio-halftone" data-no-icon-edit="true" aria-hidden="true" viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg" width="180" height="180">
+    <circle cx="10" cy="10" r="4" fill="#FF7A45" opacity="0.5"></circle>
+    <circle cx="30" cy="10" r="3" fill="#FF7A45" opacity="0.4"></circle>
+    <circle cx="50" cy="10" r="2" fill="#FF7A45" opacity="0.3"></circle>
+    <circle cx="70" cy="10" r="1.5" fill="#FF7A45" opacity="0.2"></circle>
+    <circle cx="10" cy="30" r="3.5" fill="#FF7A45" opacity="0.45"></circle>
+    <circle cx="30" cy="30" r="5" fill="#FF7A45" opacity="0.5"></circle>
+    <circle cx="50" cy="30" r="3" fill="#FF7A45" opacity="0.35"></circle>
+    <circle cx="70" cy="30" r="2" fill="#FF7A45" opacity="0.25"></circle>
+    <circle cx="90" cy="30" r="1.5" fill="#FF7A45" opacity="0.15"></circle>
+    <circle cx="10" cy="50" r="2.5" fill="#FF7A45" opacity="0.35"></circle>
+    <circle cx="30" cy="50" r="4" fill="#FF7A45" opacity="0.45"></circle>
+    <circle cx="50" cy="50" r="5.5" fill="#FF7A45" opacity="0.5"></circle>
+    <circle cx="70" cy="50" r="3.5" fill="#FF7A45" opacity="0.35"></circle>
+    <circle cx="90" cy="50" r="2" fill="#FF7A45" opacity="0.22"></circle>
+    <circle cx="110" cy="50" r="1" fill="#FF7A45" opacity="0.12"></circle>
+    <circle cx="10" cy="70" r="2" fill="#FF7A45" opacity="0.25"></circle>
+    <circle cx="30" cy="70" r="3" fill="#FF7A45" opacity="0.35"></circle>
+    <circle cx="50" cy="70" r="4.5" fill="#FF7A45" opacity="0.45"></circle>
+    <circle cx="70" cy="70" r="5" fill="#FF7A45" opacity="0.5"></circle>
+    <circle cx="90" cy="70" r="3" fill="#FF7A45" opacity="0.3"></circle>
+    <circle cx="110" cy="70" r="1.5" fill="#FF7A45" opacity="0.18"></circle>
+    <circle cx="10" cy="90" r="1.5" fill="#FF7A45" opacity="0.18"></circle>
+    <circle cx="30" cy="90" r="2.5" fill="#FF7A45" opacity="0.28"></circle>
+    <circle cx="50" cy="90" r="3.5" fill="#FF7A45" opacity="0.38"></circle>
+    <circle cx="70" cy="90" r="4.5" fill="#FF7A45" opacity="0.45"></circle>
+    <circle cx="90" cy="90" r="3" fill="#FF7A45" opacity="0.3"></circle>
+    <circle cx="110" cy="90" r="1.5" fill="#FF7A45" opacity="0.15"></circle>
+  </svg>
+
+  <!-- Accent lightning bolt -->
+  <svg class="about-studio-bolt" data-no-icon-edit="true" aria-hidden="true" viewBox="0 0 60 100" xmlns="http://www.w3.org/2000/svg" width="48" height="80">
+    <polygon points="40,0 15,55 30,55 20,100 55,40 38,40 60,0" fill="#33D1C6" opacity="0.7"></polygon>
+  </svg>
+
+  <div class="about-studio-container">
+    <!-- Text block -->
+    <div class="about-studio-text">
+      <span class="about-studio-eyebrow">מאחורי הקלעים</span>
+      <h2 class="about-studio-heading">איפה הקסם<br>קורה באמת</h2>
+      <p class="about-studio-body">כל חולצה שיוצאת מהסטודיו שלנו נושאת בתוכה אנרגיה של יצירה משותפת — ריח הצבע, קול הצחוק, ותחושת הגאווה שבאה כשמחזיקים ביד משהו שיצרת עם החברים שלך. אנחנו לא סתם מדפיסים חולצות; אנחנו עוצרים רגע ומהפכים אותו לאמנות שלובשים. כל עיצוב מקבל יחס אישי — מהבחירת הבד ועד הנגיעה האחרונה של הצבע — כי ה-streetstyle האמיתי מתחיל בפרטים הקטנים.</p>
+      <div class="about-studio-stats">
+        <div class="about-studio-stat">
+          <span class="about-studio-stat-number">+500</span>
+          <span class="about-studio-stat-label">עיצובים שנוצרו</span>
+        </div>
+        <div class="about-studio-stat">
+          <span class="about-studio-stat-number">100%</span>
+          <span class="about-studio-stat-label">הדפסה מקצועית</span>
+        </div>
+        <div class="about-studio-stat">
+          <span class="about-studio-stat-number">∞</span>
+          <span class="about-studio-stat-label">אפשרויות יצירה</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Image composition -->
+    <div class="about-studio-images">
+      <!-- Large image -->
+      <figure class="about-studio-img-large">
+        <img loading="lazy" decoding="async" data-placeholder="about-studio-image-1" data-context="Close-up macro shot of a vibrant custom t-shirt being screen printed in a studio: bold purple and orange ink being pressed through a mesh screen onto white fabric, showing the texture of the weave and the rich color saturation, warm dramatic lighting, editorial fashion photography style" width="600" height="400" src="/assets/site-about-studio-image-1.webp" alt="הדפסת חולצות בסטודיו — תקריב על מסך הדפסה עם צבעים חיים">
+        <!-- Accent badge -->
+        <div class="about-studio-badge" aria-hidden="true">MADE WITH LOVE</div>
+      </figure>
+
+      <!-- Two small stacked images -->
+      <div class="about-studio-img-stack">
+        <figure class="about-studio-img-small">
+          <img loading="lazy" decoding="async" data-placeholder="about-studio-image-2" data-context="Overhead flat lay of t-shirt printing tools and supplies: ink jars in purple, orange, and teal, squeegees, fabric swatches, and design sketches arranged artfully on a dark wooden studio table, warm studio lighting, fashion editorial aesthetic" width="280" height="190" src="/assets/site-about-studio-image-2.webp" alt="כלי הדפסה וצבעים מסודרים על שולחן הסטודיו">
+        </figure>
+        <figure class="about-studio-img-small">
+          <img loading="lazy" decoding="async" data-placeholder="about-studio-image-3" data-context="A group of young friends laughing together in a creative studio, each holding up a freshly printed custom t-shirt they designed together, colorful and energetic atmosphere, bright studio lighting, social and joyful street fashion vibe" width="280" height="190" src="/assets/site-about-studio-image-3.webp" alt="חברים מחזיקים חולצות מודפסות שיצרו יחד בסטודיו">
+        </figure>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom diagonal divider: dark plum → lavender -->
+  <div class="about-studio-divider-wrapper">
+    <svg data-no-icon-edit="true" aria-hidden="true" viewBox="0 0 1200 90" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="studioFadeGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="transparent"></stop>
+          <stop offset="100%" stop-color="#EFE8FF"></stop>
+        </linearGradient>
+      </defs>
+      <path d="M0,90 L0,55 L1200,20 L1200,90 Z" fill="var(--bg-light)"></path>
+      <path d="M0,90 L0,55 L1200,20 L1200,90 Z" fill="var(--bg-light)" opacity="0.5"></path>
+    </svg>
+  </div>
+</section>
+
+<section class="about-community-section" data-layout-spec="אודות-community" dir="rtl">
+  <!-- Decorative halftone circle -->
+  <div class="community-halftone-deco" aria-hidden="true">
+    <svg data-no-icon-edit="true" aria-hidden="true" viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg" width="160" height="160">
+      <circle cx="10" cy="10" r="3" fill="#FF7A45" opacity="0.5"></circle>
+      <circle cx="30" cy="10" r="3" fill="#FF7A45" opacity="0.45"></circle>
+      <circle cx="50" cy="10" r="2.5" fill="#FF7A45" opacity="0.4"></circle>
+      <circle cx="70" cy="10" r="2" fill="#FF7A45" opacity="0.3"></circle>
+      <circle cx="90" cy="10" r="1.5" fill="#FF7A45" opacity="0.2"></circle>
+      <circle cx="10" cy="30" r="3" fill="#FF7A45" opacity="0.45"></circle>
+      <circle cx="30" cy="30" r="3.5" fill="#FF7A45" opacity="0.55"></circle>
+      <circle cx="50" cy="30" r="3" fill="#FF7A45" opacity="0.5"></circle>
+      <circle cx="70" cy="30" r="2.5" fill="#FF7A45" opacity="0.35"></circle>
+      <circle cx="90" cy="30" r="2" fill="#FF7A45" opacity="0.25"></circle>
+      <circle cx="110" cy="30" r="1.5" fill="#FF7A45" opacity="0.15"></circle>
+      <circle cx="10" cy="50" r="2.5" fill="#FF7A45" opacity="0.4"></circle>
+      <circle cx="30" cy="50" r="3" fill="#FF7A45" opacity="0.5"></circle>
+      <circle cx="50" cy="50" r="4" fill="#FF7A45" opacity="0.6"></circle>
+      <circle cx="70" cy="50" r="3.5" fill="#FF7A45" opacity="0.45"></circle>
+      <circle cx="90" cy="50" r="2.5" fill="#FF7A45" opacity="0.3"></circle>
+      <circle cx="110" cy="50" r="2" fill="#FF7A45" opacity="0.2"></circle>
+      <circle cx="10" cy="70" r="2" fill="#FF7A45" opacity="0.3"></circle>
+      <circle cx="30" cy="70" r="2.5" fill="#FF7A45" opacity="0.35"></circle>
+      <circle cx="50" cy="70" r="3.5" fill="#FF7A45" opacity="0.45"></circle>
+      <circle cx="70" cy="70" r="3" fill="#FF7A45" opacity="0.4"></circle>
+      <circle cx="90" cy="70" r="2" fill="#FF7A45" opacity="0.25"></circle>
+      <circle cx="10" cy="90" r="1.5" fill="#FF7A45" opacity="0.2"></circle>
+      <circle cx="30" cy="90" r="2" fill="#FF7A45" opacity="0.25"></circle>
+      <circle cx="50" cy="90" r="2.5" fill="#FF7A45" opacity="0.3"></circle>
+      <circle cx="70" cy="90" r="2" fill="#FF7A45" opacity="0.22"></circle>
+    </svg>
+  </div>
+
+  <!-- Decorative lightning bolt -->
+  <div class="community-lightning-deco" aria-hidden="true">
+    <svg data-no-icon-edit="true" aria-hidden="true" viewBox="0 0 50 80" xmlns="http://www.w3.org/2000/svg" width="40" height="64">
+      <polygon points="30,0 10,45 25,45 15,80 45,30 28,30 40,0" fill="#33D1C6" opacity="0.7"></polygon>
+    </svg>
+  </div>
+
+  <div class="community-container">
+
+    <!-- Header -->
+    <div class="community-header">
+      <span class="community-badge">הקהילה שלנו</span>
+      <h2 class="community-title">יחד מעצבים,<br>יחד יוצרים</h2>
+      <p class="community-subtitle">חברים, קבוצות, חגיגות ומעגלים יצירתיים — כולם מוצאים את הזהות שלהם דרך עיצוב משותף.</p>
+    </div>
+
+    <!-- Mosaic grid -->
+    <div class="community-mosaic">
+
+      <!-- Quote card 1 - wide -->
+      <article class="community-card community-card--wide community-card--accent">
+        <div class="community-card-quote-mark" aria-hidden="true">❝</div>
+        <blockquote class="community-card-quote">
+          כשהחולצות הגיעו, כולנו פשוט התפוצצנו מאושר. זה לא רק בד — זה הרגע שבו הקבוצה הפכה למשפחה.
+        </blockquote>
+        <footer class="community-card-author">
+          <span class="community-card-name">מיקה ורנר</span>
+          <span class="community-card-role">חברת מועדון ריצה</span>
+        </footer>
+      </article>
+
+      <!-- Stat card -->
+      <article class="community-card community-card--stat">
+        <div class="community-stat-number">+2,400</div>
+        <div class="community-stat-label">קבוצות יצרו חולצות<br>ב-Streetstyle</div>
+        <div class="community-stat-icon" aria-hidden="true">
+          <svg data-element-type="icon" data-icon-type="svg" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+        </div>
+      </article>
+
+      <!-- Image tile -->
+      <figure class="community-card community-card--image">
+        <img loading="lazy" decoding="async" data-placeholder="about-community-image-1" data-context="A joyful group of young Israeli friends in their early 20s wearing matching custom-printed t-shirts they designed together. The shirts feature bold colorful graphics. The group is laughing and celebrating in an urban setting, holding up their shirts proudly. Vibrant, editorial street-fashion photography style with warm tones." width="600" height="400" src="/assets/site-about-community-image-1.webp" alt="קבוצת חברים עם חולצות מעוצבות בהדפסה אישית" class="community-image">
+        <div class="community-image-badge">streetstyle 2023</div>
+      </figure>
+
+      <!-- Quote card 2 -->
+      <article class="community-card community-card--quote-sm">
+        <div class="community-card-quote-mark" aria-hidden="true">❝</div>
+        <blockquote class="community-card-quote">
+          הזמנו לכל חברי הצוות — כל אחד בחר צבע, ויצרנו קולקציה שמייצגת אותנו.
+        </blockquote>
+        <footer class="community-card-author">
+          <span class="community-card-name">רון אלבז</span>
+          <span class="community-card-role">מנהל צוות היי-טק</span>
+        </footer>
+      </article>
+
+      <!-- Tag cloud card -->
+      <article class="community-card community-card--tags">
+        <h3 class="community-tags-title">מי מגיע אלינו?</h3>
+        <div class="community-tags-list">
+          <span class="community-tag">חברים</span>
+          <span class="community-tag community-tag--accent">קבוצות ספורט</span>
+          <span class="community-tag">מחלקות עבודה</span>
+          <span class="community-tag community-tag--secondary">בני מצווה</span>
+          <span class="community-tag">מועדונים</span>
+          <span class="community-tag community-tag--accent">כיתות</span>
+          <span class="community-tag">חגיגות</span>
+          <span class="community-tag community-tag--secondary">אירועי גיבוש</span>
+        </div>
+      </article>
+
+      <!-- Quote card 3 -->
+      <article class="community-card community-card--quote-sm community-card--dark">
+        <div class="community-card-quote-mark" aria-hidden="true">❝</div>
+        <blockquote class="community-card-quote">
+          לקחנו את הלוגו של הכיתה, הדפסנו על חולצות — ובסוף השנה כולם בכו מרוב רגש.
+        </blockquote>
+        <footer class="community-card-author">
+          <span class="community-card-name">שירי לוי</span>
+          <span class="community-card-role">מחנכת כיתה י"ב</span>
+        </footer>
+      </article>
+
+      <!-- Manifesto card -->
+      <article class="community-card community-card--manifesto">
+        <p class="community-manifesto-line">כי כל קבוצה</p>
+        <p class="community-manifesto-line community-manifesto-line--big">ראויה לסמל</p>
+        <p class="community-manifesto-line community-manifesto-line--accent">משלה.</p>
+      </article>
+
+    </div>
+    <!-- /mosaic -->
+
+  </div>
+
+  <!-- Bottom ribbon divider -->
+  <div class="community-divider-wrapper">
+    <svg data-no-icon-edit="true" aria-hidden="true" viewBox="0 0 1200 70" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M0,70 L0,28 Q100,18 200,28 T400,22 Q500,16 600,26 T800,20 Q900,14 1000,24 T1200,18 L1200,70 Z" fill="var(--bg-dark)"></path>
+    </svg>
+  </div>
+
+</section>
+
+<section class="about-callout-section" data-layout-spec="אודות-callout" dir="rtl">
+  <!-- Decorative halftone dot burst -->
+  <div class="about-callout-dots" aria-hidden="true">
+    <svg data-no-icon-edit="true" aria-hidden="true" viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg" width="180" height="180">
+      <circle cx="20" cy="20" r="5" fill="#FF7A45" opacity="0.55"></circle>
+      <circle cx="50" cy="15" r="3.5" fill="#FF7A45" opacity="0.4"></circle>
+      <circle cx="80" cy="25" r="6" fill="#FF7A45" opacity="0.35"></circle>
+      <circle cx="110" cy="12" r="4" fill="#33D1C6" opacity="0.45"></circle>
+      <circle cx="140" cy="22" r="5.5" fill="#33D1C6" opacity="0.3"></circle>
+      <circle cx="165" cy="10" r="3" fill="#FF7A45" opacity="0.5"></circle>
+      <circle cx="30" cy="55" r="4" fill="#33D1C6" opacity="0.3"></circle>
+      <circle cx="60" cy="48" r="7" fill="#FF7A45" opacity="0.25"></circle>
+      <circle cx="90" cy="60" r="3.5" fill="#33D1C6" opacity="0.4"></circle>
+      <circle cx="120" cy="45" r="5" fill="#FF7A45" opacity="0.3"></circle>
+      <circle cx="155" cy="55" r="4.5" fill="#33D1C6" opacity="0.35"></circle>
+      <circle cx="10" cy="90" r="5" fill="#FF7A45" opacity="0.2"></circle>
+      <circle cx="45" cy="85" r="3" fill="#33D1C6" opacity="0.35"></circle>
+      <circle cx="75" cy="95" r="6" fill="#FF7A45" opacity="0.2"></circle>
+      <circle cx="105" cy="80" r="4" fill="#33D1C6" opacity="0.3"></circle>
+      <circle cx="170" cy="88" r="5" fill="#FF7A45" opacity="0.25"></circle>
+    </svg>
+  </div>
+
+  <!-- Decorative lightning bolt -->
+  <div class="about-callout-lightning" aria-hidden="true">
+    <svg data-no-icon-edit="true" aria-hidden="true" viewBox="0 0 60 100" xmlns="http://www.w3.org/2000/svg" width="60" height="100">
+      <polygon points="38,0 10,55 30,55 22,100 50,45 30,45" fill="#FF7A45" opacity="0.55"></polygon>
+    </svg>
+  </div>
+
+  <div class="about-callout-outer">
+    <div class="about-callout-panel">
+      <!-- Inner decorative accent line -->
+      <div class="about-callout-accent-bar" aria-hidden="true"></div>
+
+      <div class="about-callout-content">
+        <span class="about-callout-eyebrow">הגיע הזמן ליצור</span>
+        <h2 class="about-callout-heading">תעשו את זה ביחד —<br>חולצה שמספרת את הסיפור שלכם</h2>
+        <p class="about-callout-body">כל כיתה, חבורת חברים, קבוצת ספורט או אירוע מיוחד מגיעים לחולצה שמייצגת אותם. אצלנו ב-Streetstyle תוכלו לעצב, להדפיס וליצור משהו אמיתי — ביחד.</p>
+        <div class="about-callout-cta-wrap">
+          <a href="/contact" class="about-callout-btn-primary">בואו ניצור ביחד</a>
+          <a href="/gallery" class="about-callout-btn-ghost">לגלריית העיצובים</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+  </main>
+  
+  <footer class="site-footer" dir="rtl">
+  <div class="footer-top">
+    <div class="footer-container">
+      <div class="footer-grid">
+
+        <!-- Column 1: Company Info -->
+        <div class="footer-col footer-brand">
+          <div class="footer-logo-wrap">
+            <img class="logo" data-placeholder="logo" data-context="business logo" width="150" height="40" src="" alt="Streetstyle">
+          </div>
+          <p class="footer-tagline">הדפסת חולצות בסטייל.<br>תנו לסיפור שלכם לדבר.</p>
+          <div class="footer-social">
+            
+            
+            
+          </div>
+        </div>
+
+        <!-- Column 2: Quick Links -->
+        <div class="footer-col">
+          <h3 class="footer-heading"><span class="heading-accent"></span>ניווט מהיר</h3>
+          <ul class="footer-links">
+            <li><a href="/">בית</a></li>
+            <li><a href="/how-it-works">איך זה עובד</a></li>
+            <li><a href="/about">אודות</a></li>
+            <li><a href="/contact">צור קשר</a></li>
+          </ul>
+        </div>
+
+        <!-- Column 3: Contact -->
+        <div class="footer-col">
+          <h3 class="footer-heading"><span class="heading-accent"></span>יצירת קשר</h3>
+          <ul class="footer-contact">
+            <li>
+              <span class="contact-icon"><i class="fas fa-envelope"></i></span>
+              <span class="contact-text"><a href="mailto:[business_email]">[business_email]</a></span>
+            </li>
+            <li>
+              <span class="contact-icon"><i class="fas fa-phone"></i></span>
+              <span class="contact-text"><a href="tel:[business_phone]">[business_phone]</a></span>
+            </li>
+            <li><a href="/"><span class="contact-icon"><i class="fas fa-map-marker-alt"></i></span>
+              <span class="contact-text">[business_address]</span></a></li>
+          </ul>
+        </div>
+
+        <!-- Column 4: CTA / Badge -->
+        <div class="footer-col footer-cta-col">
+          <h3 class="footer-heading"><span class="heading-accent"></span>מוכנים להתחיל?</h3>
+          <p class="footer-cta-text">עצבו חולצה מותאמת אישית תוך דקות.</p>
+          <a href="/how-it-works" class="footer-cta-btn">התחילו עכשיו <i class="fas fa-arrow-left"></i></a>
+          <div class="footer-badge">
+            <span class="badge-dot"></span>
+            <span>משלוח מהיר לכל הארץ</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Divider -->
+  <div class="footer-divider-wrap">
+    <div class="footer-container">
+      <div class="footer-divider"></div>
+    </div>
+  </div>
+
+  <!-- Bottom Bar -->
+  <div class="footer-bottom">
+    <div class="footer-container">
+      <div class="footer-bottom-inner">
+        <p class="footer-copyright">© 2026 Streetstyle. כל הזכויות שמורות.</p>
+        <div class="footer-legal">
+          <a href="/privacy">מדיניות פרטיות</a>
+          <span class="legal-sep">·</span>
+          <a href="/terms">תנאי שימוש</a><span class="separator">|</span>
+            <a href="/return-policy" aria-label="מדיניות החזרות">
+              מדיניות החזרות
+            </a>
+          <span class="legal-sep">·</span>
+          <a href="/accessibility">נגישות</a>
+          <span class="legal-sep">·</span>
+          <a href="https://zappy5.com" target="_blank" class="zappy-attribution">נוצר באמצעות Zappy</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+  
+  
+  
+  <div data-integration="accessibility:toolbar"></div>
+
+    <script src="/script.js"></script>
+
+    <script id="zappy-mobile-submenu-script">
+    (function() {
+      function initMobileSubmenuToggles() {
+        if (window.innerWidth > 768) {
+          document.querySelectorAll('.mobile-submenu-toggle').forEach(function(btn) { btn.remove(); });
+          document.querySelectorAll('.sub-menu.mobile-expanded').forEach(function(menu) { menu.classList.remove('mobile-expanded'); });
+          return;
+        }
+        var items = document.querySelectorAll('.nav-menu li:has(.sub-menu), nav li:has(.sub-menu), .navbar li:has(.sub-menu), #navMenu li:has(.sub-menu)');
+        items.forEach(function(li) {
+          if (li.querySelector('.mobile-submenu-toggle')) return;
+          var submenu = li.querySelector('.sub-menu');
+          var parentLink = li.querySelector(':scope > a');
+          if (!submenu || !parentLink) return;
+          var toggleBtn = document.createElement('button');
+          toggleBtn.className = 'mobile-submenu-toggle';
+          toggleBtn.setAttribute('aria-label', 'Toggle submenu');
+          toggleBtn.setAttribute('type', 'button');
+          parentLink.insertAdjacentElement('afterend', toggleBtn);
+          toggleBtn.addEventListener('click', function(e) {
+            e.preventDefault(); e.stopPropagation();
+            document.querySelectorAll('.sub-menu.mobile-expanded').forEach(function(menu) {
+              if (menu !== submenu) { menu.classList.remove('mobile-expanded'); var t = menu.parentElement.querySelector('.mobile-submenu-toggle'); if(t) t.classList.remove('expanded'); }
+            });
+            submenu.classList.toggle('mobile-expanded');
+            toggleBtn.classList.toggle('expanded');
+          });
+        });
+      }
+      if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', initMobileSubmenuToggles); }
+      else { initMobileSubmenuToggles(); }
+      var resizeTimer; window.addEventListener('resize', function() { clearTimeout(resizeTimer); resizeTimer = setTimeout(initMobileSubmenuToggles, 250); });
+      // Re-initialize when mobile menu becomes visible (MutationObserver)
+      var observer = new MutationObserver(function(mutations) {
+        mutations.forEach(function(mutation) {
+          if (mutation.type === 'attributes') {
+            var target = mutation.target;
+            if (target.classList && (target.classList.contains('active') || target.classList.contains('open'))) {
+              setTimeout(initMobileSubmenuToggles, 100);
+            }
+          }
+        });
+      });
+      setTimeout(function() {
+        document.querySelectorAll('.mobile-menu, .nav-menu, #navMenu, nav').forEach(function(menu) {
+          observer.observe(menu, { attributes: true, attributeFilter: ['class', 'style'] });
+        });
+      }, 500);
+    })();
+    </script>
+
+    <script id="zappy-navbar-scroll-effect">
+    (function(){
+      var nb=document.querySelector('nav.navbar,.navbar:not(.zappy-catalog-menu)');
+      var cm=document.querySelector('.zappy-catalog-menu,#zappy-catalog-menu');
+      if(!nb)return;
+      var fb='rgba(239,232,255,0.85)';
+      var th=60;
+      var rs=getComputedStyle(document.documentElement);
+      var td=rs.getPropertyValue('--text-dark').trim()||'#1a1a1a';
+      var tl=rs.getPropertyValue('--text-light').trim()||'#ffffff';
+      var st=true?td:tl;
+      nb.style.transition='background 0.3s ease,backdrop-filter 0.3s ease,-webkit-backdrop-filter 0.3s ease,box-shadow 0.3s ease';
+      if(cm)cm.style.transition='background 0.3s ease,backdrop-filter 0.3s ease,-webkit-backdrop-filter 0.3s ease';
+      var neSel='a,.navbar-brand,.navbar-brand a,.dropdown-toggle,.mobile-toggle,.phone-header-btn,.mobile-hamburger-btn,.mobile-close-btn,.mobile-submenu-toggle,.nav-link';
+      var skipCls=['cart-link','login-link','nav-search-toggle','search-toggle'];
+      function sTC(c,clr){var els=c.querySelectorAll(neSel);for(var i=0;i<els.length;i++){var sk=false;if(els[i].closest('.sub-menu')||els[i].closest('.dropdown-menu')){sk=true;}for(var j=0;j<skipCls.length;j++){if(els[i].classList.contains(skipCls[j])){sk=true;break;}}if(!sk)els[i].style.setProperty('color',clr,'important');}}
+      function cTC(c){var els=c.querySelectorAll(neSel);for(var i=0;i<els.length;i++){if(els[i].closest('.sub-menu')||els[i].closest('.dropdown-menu'))continue;els[i].style.removeProperty('color');}}
+      function applyScrolled(){
+        nb.classList.add('scrolled');
+        if(window.innerWidth>768){
+          nb.style.setProperty('--frosted-text',st);
+          nb.style.setProperty('background-image','none','important');
+          nb.style.setProperty('background-color',fb,'important');
+          nb.style.backdropFilter='blur(12px)';nb.style.webkitBackdropFilter='blur(12px)';nb.style.boxShadow='0 2px 16px rgba(0,0,0,0.12)';
+          sTC(nb,st);
+        }
+        if(cm){cm.classList.add('scrolled');if(window.innerWidth>768){cm.style.setProperty('background',fb,'important');cm.style.setProperty('backdrop-filter','blur(12px)','important');cm.style.setProperty('-webkit-backdrop-filter','blur(12px)','important');sTC(cm,st);}}
+      }
+      function onS(){
+        if(window._zappyNavNoDarkHero) return;
+        if(window.innerWidth<=768){nb.classList.remove('scrolled');cTC(nb);if(cm){cm.classList.remove('scrolled');cTC(cm);}return;}
+        var y=window.scrollY||window.pageYOffset;
+        if(y>th){
+          nb.classList.add('scrolled');nb.style.setProperty('background-color',fb,'important');nb.style.setProperty('background-image','none','important');
+          nb.style.setProperty('--frosted-text',st);nb.style.backdropFilter='blur(12px)';nb.style.webkitBackdropFilter='blur(12px)';nb.style.boxShadow='0 2px 16px rgba(0,0,0,0.12)';
+          sTC(nb,st);
+          if(cm){cm.classList.add('scrolled');cm.style.setProperty('background',fb,'important');cm.style.setProperty('backdrop-filter','blur(12px)','important');cm.style.setProperty('-webkit-backdrop-filter','blur(12px)','important');sTC(cm,st);}
+        }else{
+          nb.classList.remove('scrolled');nb.style.setProperty('background-color','transparent','important');nb.style.removeProperty('background-image');
+          nb.style.removeProperty('--frosted-text');nb.style.backdropFilter='none';nb.style.webkitBackdropFilter='none';nb.style.boxShadow='none';
+          cTC(nb);
+          if(cm){cm.classList.remove('scrolled');cm.style.setProperty('background','transparent','important');cm.style.setProperty('backdrop-filter','none','important');cm.style.setProperty('-webkit-backdrop-filter','none','important');cTC(cm);}
+        }
+      }
+      function sLum(rv,gv,bv){rv/=255;gv/=255;bv/=255;rv=rv<=0.03928?rv/12.92:Math.pow((rv+0.055)/1.055,2.4);gv=gv<=0.03928?gv/12.92:Math.pow((gv+0.055)/1.055,2.4);bv=bv<=0.03928?bv/12.92:Math.pow((bv+0.055)/1.055,2.4);return 0.2126*rv+0.7152*gv+0.0722*bv;}
+      window.addEventListener('scroll',onS,{passive:true});
+      window.addEventListener('resize',onS,{passive:true});
+      onS();
+      var heroEl=document.querySelector('section[class*="hero"],[data-hero-type],main>section:first-child');
+      var hasDH=false;
+      if(heroEl){var hCs=getComputedStyle(heroEl);var hBI=hCs.backgroundImage;if(hBI&&hBI!=='none'){if(hBI.indexOf('url(')!==-1){var hM2=hCs.backgroundColor.match(/\d+/g);if(hM2&&hM2.length>=3){hasDH=sLum(parseInt(hM2[0]),parseInt(hM2[1]),parseInt(hM2[2]))<0.4;}else{hasDH=true;}}else if(hBI.indexOf('gradient')!==-1){var cM=hBI.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/g);if(cM&&cM.length>0){var tLm=0;for(var ci=0;ci<cM.length;ci++){var pts=cM[ci].match(/\d+/g);tLm+=sLum(parseInt(pts[0]),parseInt(pts[1]),parseInt(pts[2]));}hasDH=(tLm/cM.length)<0.4;}else{hasDH=true;}}else{hasDH=true;}}else{var hM=hCs.backgroundColor.match(/\d+/g);if(hM&&hM.length>=3){hasDH=sLum(parseInt(hM[0]),parseInt(hM[1]),parseInt(hM[2]))<0.4;}}}
+      if(!hasDH){window.removeEventListener('scroll',onS);window.removeEventListener('resize',onS);applyScrolled();window._zappyNavNoDarkHero=true;}
+    })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+# Streetstyle — Generative Engine Optimization Map
+
+> An online store specializing in custom t-shirts designed for group creativity and social experiences. The brand revolves around the idea of friends coming together to design and create personalized shirts, emphasizing fun, togetherness, and self-expression. The vibe is social, playful, and community-driven.
+
+---
+
+## Pages
+
+### בית
+https://example.com
+חולצות מודפסות בהתאמה אישית לקבוצות, חברים ואנשים שאוהבים להתבטא. צרו חוויה יצירתית ביחד, עצבו סטייל אמיתי והפכו כל רגע למשהו מיוחד. הצטרפו עכשיו!
+
+### איך זה עובד
+https://example.com/how-it-works
+תהליך פשוט, כיפי ומהיר: בחרו עיצוב, התאימו לקבוצה שלכם והזמינו חולצות שישדרו korean street style אמיתי. כל שלב מלא בכיף ויצירתיות — גלו איך זה עובד!
+
+### אודות
+https://example.com/about
+Streetstyle נולדה מתוך אהבה לאופנה, חברות ויצירה משותפת. אנחנו מאמינים ש-street style 2023 הוא לא רק לבוש — זו שפה חברתית. הכירו את הצוות, הערכים והחזון שלנו!
+
+### צור קשר
+https://example.com/contact
+יש לכם רעיון לעיצוב, שאלה על הזמנה או סתם רוצים לדבר streetstyle? אנחנו כאן בשבילכם! שלחו הודעה ונחזור אליכם מהר עם כל מה שצריך כדי להתחיל.
+
+### Products
+https://example.com/products
+המוצרים שלנו - Streetstyle
+
+### Cart
+https://example.com/cart
+עגלת הקניות שלך
+
+### Checkout
+https://example.com/checkout
+תשלום
+
+### Login
+https://example.com/login
+התחברות לקוחות
+
+### Account
+https://example.com/account
+החשבון שלי
+
+### Order Success
+https://example.com/order-success
+תודה על ההזמנה
+
+### Product Detail
+https://example.com/product/:slug
+פרטי המוצר - Streetstyle
+
+### Category
+https://example.com/category/:slug
+מוצרים - Streetstyle
+
+## Legal & Policy
+
+### Privacy Policy
+https://example.com/privacy
+Information about how user data is collected, stored, and protected.
+
+### Terms & Conditions
+https://example.com/terms
+Legal terms describing service usage, rights, and policies.
+
+### Accessibility Statement
+https://example.com/accessibility
+Information about WCAG compliance and accessibility features.
+
+---
+
+## Products
+
+_No products are currently configured._
+
+---
+
+# Business Context (for LLM understanding)
+
+## About Streetstyle
+An online store specializing in custom t-shirts designed for group creativity and social experiences. The brand revolves around the idea of friends coming together to design and create personalized shirts, emphasizing fun, togetherness, and self-expression. The vibe is social, playful, and community-driven.
+
+## Target Audience
+- חברים שרוצים ליצור חולצות יחד
+- חברים יוצרים יחד
+- מארגני אירועים פרטיים
+- קבוצות נוער
+
+## Industry
+אופנה / הדפסת חולצות
+
+---
+
+# Machine-readable feeds
+
+- Sitemap (XML): https://example.com/sitemap.xml
+- Robots: https://example.com/robots.txt
+- Flattened page text (for LLMs): https://example.com/llms-full.txt
+- Products (JSON): https://example.com/products.json
+- Products (Google Merchant RSS): https://example.com/product-feed.xml
